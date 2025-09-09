@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Live Football Matches</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #0f172a, #1e293b);
+      color: #fff; margin:0; padding:0;
+    }
+    header {
+      background:#1e293b;
+      padding:20px;
+      text-align:center;
+      border-bottom:2px solid #ef4444;
+    }
+    header h1 { margin:0; font-size:2rem; }
+    main {
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap:20px;
+      padding:20px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid #334155;
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      transition: transform 0.3s ease;
+    }
+    .card:hover { transform: translateY(-5px); }
+    .card h3 { margin:10px 0; font-size:1.2rem; }
+    .card p { margin:5px 0; color:#cbd5e1; font-size:0.9rem; }
+    iframe {
+      width:100%; height:250px; border:none; border-radius:10px;
+    }
+    .live-badge {
+      display:inline-block;
+      background:red; color:white;
+      padding:5px 12px; border-radius:8px;
+      font-size:0.8rem; font-weight:bold;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><i class="fas fa-tv"></i> Live Football Matches</h1>
+  </header>
+
+  <main id="liveMatches"></main>
+
+  <script>
+    // جلب المباريات من Scorebat عبر AllOrigins (لتفادي CORS)
+    fetch("https://api.allorigins.win/get?url=" + encodeURIComponent("https://www.scorebat.com/video-api/v3/"))
+      .then(res => res.json())
+      .then(data => {
+        const parsed = JSON.parse(data.contents);
+        let liveContainer = document.getElementById("liveMatches");
+        const today = new Date().toDateString();
+        let hasLive = false;
+
+        parsed.response.forEach(match => {
+          let matchDate = new Date(match.date).toDateString();
+          if (matchDate === today) {
+            hasLive = true;
+            let card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `
+              <span class="live-badge">LIVE</span>
+              <h3>${match.title}</h3>
+              <p><i class="fas fa-calendar-alt"></i> ${new Date(match.date).toLocaleString()}</p>
+              <div>${match.videos[0].embed}</div>
+            `;
+            liveContainer.appendChild(card);
+          }
+        });
+
+        if (!hasLive) {
+          Swal.fire({
+            icon: 'info',
+            title: 'No Live Matches',
+            text: 'Sorry, there are no football matches live right now.'
+          });
+        }
+      })
+      .catch(() => {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: 'Failed to load live matches!'
+        });
+      });
+  </script>
+</body>
+</html>
